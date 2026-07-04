@@ -2,7 +2,7 @@
   "endoscopes": [
     {
       "ID": "1001",
-      "SerialNumber": "2301709",
+      "SerialNumber": "1234567",
       "TypeName": "GIF-HQ190",
       "IsEnabled": true
     },

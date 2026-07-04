@@ -12,6 +12,7 @@ import zoneinfo
 import sys
 
 import config
+import classification
 import events
 import logger
 import hytrack_rest_client
@@ -155,27 +156,6 @@ def start_background_scheduler():
 
 
 
-# search in config['classify'] for a matching group
-def find_group(serialno, type_name):
-    for g in config.config['classify']:
-        for f in g['filter']:
-            if 'serialno' in f:
-                if serialno == f['serialno']:
-                    return g['name']
-            if 'serialno_prefix' in f:
-                if serialno.startswith(f['serialno_prefix']):
-                    return g['name']
-            if 'type' in f:
-                if type_name == f['type']:
-                    return g['name']
-            if 'type_prefix' in f:
-                if type_name.startswith(f['type_prefix']):
-                    return g['name']
-    return None
-
-
-
-
 def endo_to_row(serialno, now_seconds):
     status = state.endo_status[serialno]
 
@@ -244,7 +224,7 @@ def render_dashboard(now_seconds):
         if no == state.STATUS_IN_SERVICE:
             group = 'InService'
         else:
-            group = find_group(serialno, status['type'])
+            group = classification.find_group(serialno, status['type'])
 
         if group in groups:
             groups[group].append(serialno)

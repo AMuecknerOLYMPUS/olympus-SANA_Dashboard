@@ -16,6 +16,16 @@ default_config = {
     'mqtt_port': 1883,
     'mqtt_reconnect_seconds': 0, # reconnect after some seconds (0 turn off)
     'mqtt_heartbeat': False, # send heartbeat at every refresh
+    'mqtt_connect_retry_seconds': 30,
+        # wait at least 30 seconds before retrying a failed MQTT connection
+    'mqtt_error_log_seconds': 300,
+        # repeat identical MQTT connection errors at most every 5 minutes
+    'mqtt_publish_kinderklinik_status': True,
+        # publish status/location changes for endoscopes classified as Kinderklinik
+    'mqtt_publish_kinderklinik_topic': "dashboard/events/endoscopes/kinderklinik",
+    'mqtt_publish_kinderklinik_qos': 1,
+    'mqtt_publish_kinderklinik_retain': True,
+    'mqtt_command_kinderklinik_topic': "dashboard/commands/endoscopes/kinderklinik",
 
     'hytrack_base_uri': 'http://192.168.178.91:5000/ifx/',
     'hytrack_user': 'Admin',

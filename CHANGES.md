@@ -57,6 +57,69 @@ beenden den Worker nicht.
 `logger/savestate.json` gespeichert. Konfigurations- und Heartbeat-Nachrichten
 schreiben keinen Endoskopzustand.
 
+Die MQTT-Verbindung ist robuster gegen nicht erreichbare Broker:
+
+- `check_connection()` gibt bei Fehlern kontrolliert `False` zurück und lässt
+  keine MQTT-Ausnahme bis zum Gunicorn-Worker durch.
+- `loop_stop()` und `disconnect()` sind in Fehler- und Reconnect-Pfaden einzeln
+  abgesichert.
+- Wiederholte Verbindungsversuche werden über
+  `mqtt_connect_retry_seconds` gedrosselt.
+- Wiederholte identische MQTT-Fehlerlogs werden über
+  `mqtt_error_log_seconds` gedrosselt.
+- Der MQTT-Connect-Callback loggt den Reason-Code korrekt.
+
+### MQTT-Statusevents und Commands für Kinderklinik
+
+Status- und Location-Änderungen von Endoskopen der Gruppe `Kinderklinik`
+werden per MQTT veröffentlicht. Die Gruppenzuordnung nutzt dieselbe
+Klassifizierung wie das Dashboard.
+
+Default-Topic:
+
+```text
+dashboard/events/endoscopes/kinderklinik/<serialno>/status
+```
+
+Die Nachricht wird als JSON veröffentlicht, mit QoS 1 und retained. Sie
+enthält u. a. Seriennummer, HyTrack-ID, Typ, aktuelle und vorherige
+Statusnummer, Statusmeldung, aktuelle und vorherige Location, Zeitstempel,
+Expected-End und `wait_for_release_overdue`.
+
+Es wird nur bei echten Statusnummer- oder Location-Änderungen veröffentlicht,
+nicht bei jedem Countdown-Refresh.
+
+Externe Applikationen können die Location eines Kinderklinik-Endoskops setzen.
+Das Dashboard abonniert:
+
+```text
+dashboard/commands/endoscopes/kinderklinik/<serialno>/location/set
+```
+
+Payload:
+
+```json
+{
+  "location": "Kinderklinik OP 2",
+  "source": "kinderklinik-dashboard",
+  "reason": "manual_update"
+}
+```
+
+Das Command wird nur akzeptiert, wenn die Seriennummer bekannt ist, das
+Endoskop als `Kinderklinik` klassifiziert ist und `location` ein nicht leerer
+String mit maximal 120 Zeichen ist. Nach erfolgreicher Änderung wird der
+Zustand persistiert und ein Statusevent veröffentlicht.
+
+Zusätzlich wird ein nicht-retained Ack gesendet:
+
+```text
+dashboard/commands/endoscopes/kinderklinik/<serialno>/location/ack
+```
+
+Fehler enthalten `ok: false` und einen Fehlercode, z. B.
+`unknown_endoscope`, `not_kinderklinik_endoscope` oder `invalid_location`.
+
 ### HyTrack-Inventar
 
 Die Liste aktivierter Endoskope wird beim Start und regelmäßig aktualisiert.
@@ -102,6 +165,13 @@ Konfiguration gemountet wird.
 | `refresh_hytrack_seconds` | 60 | HyTrack-Statusaktualisierung |
 | `refresh_endoscopes_seconds` | 3600 | Aktualisierung aktivierter Endoskope |
 | `refresh_unknown_endoscope_seconds` | 300 | Cooldown bei unbekannter Maschinenladung |
+| `mqtt_connect_retry_seconds` | 30 | Mindestabstand zwischen MQTT-Verbindungsversuchen |
+| `mqtt_error_log_seconds` | 300 | Mindestabstand für identische MQTT-Fehlerlogs |
+| `mqtt_publish_kinderklinik_status` | true | Status-/Location-Events für Kinderklinik publishen |
+| `mqtt_publish_kinderklinik_topic` | dashboard/events/endoscopes/kinderklinik | Basis-Topic für Statusevents |
+| `mqtt_publish_kinderklinik_qos` | 1 | QoS für Statusevents und Acks |
+| `mqtt_publish_kinderklinik_retain` | true | Letzten Status retained veröffentlichen |
+| `mqtt_command_kinderklinik_topic` | dashboard/commands/endoscopes/kinderklinik | Basis-Topic für Kinderklinik-Commands |
 | `etd_drying_program_seconds` | 7200 | Schwelle für im ETD enthaltene Trocknung |
 | `wait_for_release_warning_seconds` | 900 | Warnschwelle für ausstehende Freigabe |
 | `available_seconds` | 345600 | Maximale Verfügbarkeitszeit |
@@ -149,6 +219,42 @@ Das Szenario `wait_for_release` simuliert eine abgeschlossene
 Trocknung/Aufbereitung ohne HyTrack-Freigabe. In `backend/config.mock.json` ist
 `wait_for_release_warning_seconds` auf 30 Sekunden gesetzt, damit die Warnung
 im Dashboard schnell sichtbar wird.
+
+### MQTT-Broker für die Mock-Umgebung
+
+Das Compose-Overlay `docker-compose.mock.yml` startet zusätzlich einen
+Mosquitto-Broker:
+
+```text
+mqtt-broker:1883
+```
+
+`backend/config.mock.json` verwendet diesen Servicenamen als `mqtt_ip`. Damit
+kann die Entwicklungsumgebung ohne externen MQTT-Broker betrieben werden. Der
+Broker ist für Tests zusätzlich auf dem Host-Port `1883` erreichbar.
+
+Test:
+
+```bash
+mosquitto_sub -h localhost -p 1883 -t 'dashboard/#' -v
+mosquitto_pub -h localhost -p 1883 -t 'dashboard/heartbeat' -m '{"ts":0}'
+```
+
+Kinderklinik-Statusevents testen:
+
+```bash
+mosquitto_sub -h localhost -p 1883 -t 'dashboard/events/endoscopes/kinderklinik/+/status' -v
+curl -X POST http://localhost:5000/mock/scenario/cleaning
+```
+
+Location-Command testen:
+
+```bash
+mosquitto_sub -h localhost -p 1883 -t 'dashboard/commands/endoscopes/kinderklinik/+/location/ack' -v
+mosquitto_pub -h localhost -p 1883 \
+  -t 'dashboard/commands/endoscopes/kinderklinik/1234567/location/set' \
+  -m '{"location":"Kinderklinik OP 2","source":"test","reason":"manual_update"}'
+```
 
 ### Python und Pylance
 

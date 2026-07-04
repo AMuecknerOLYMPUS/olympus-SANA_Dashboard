@@ -4,6 +4,7 @@
 
 import config
 import logger
+import mqtt_status
 import state
 import hytrack_rest_client
 
@@ -23,19 +24,45 @@ def check_and_log(serialno, msg):
         return False
 
 
+def begin_update(serialno):
+    return dict(state.endo_status[serialno])
+
+
+def finish_update(serialno, previous_status, source, reason):
+    mqtt_status.publish_kinderklinik_status_change(
+        serialno, previous_status, source, reason)
+
+
+def set_status(serialno, status_no, previous_status=None, source="dashboard", reason="status_change"):
+    if previous_status is None:
+        previous_status = begin_update(serialno)
+    state.endo_status[serialno]['no'] = status_no
+    finish_update(serialno, previous_status, source, reason)
+
+
+def set_location(serialno, location, previous_status=None, source="dashboard", reason="location_change"):
+    if previous_status is None:
+        previous_status = begin_update(serialno)
+    state.endo_status[serialno]['location'] = location
+    finish_update(serialno, previous_status, source, reason)
+
+
 
 def eventPlug(serialno, room):
     if check_and_log(serialno, f"MQTT report in room '{room}'"):
+        previous_status = begin_update(serialno)
         now_seconds = hytrack_rest_client.quicktime()
         state.endo_status[serialno]['no'] = state.STATUS_INTRA_PROCEDURE
         state.endo_status[serialno]['location'] = room
         state.endo_status[serialno]['timestamp_last_mqtt'] = now_seconds
+        finish_update(serialno, previous_status, "mqtt", "plug")
 
 
 
 def eventUnplug(serialno, room):
     if check_and_log(serialno, f"MQTT unplug in room '{room}'"):
 
+        previous_status = begin_update(serialno)
         now_seconds = hytrack_rest_client.quicktime()
 
         state.endo_status[serialno]['no'] = state.STATUS_MANUAL_CLEANING_NEEDED
@@ -43,6 +70,7 @@ def eventUnplug(serialno, room):
             config.config['room_prefix_unplug'] + 
             state.endo_status[serialno]['location'])
         state.endo_status[serialno]['timestamp_last_mqtt'] = now_seconds
+        finish_update(serialno, previous_status, "mqtt", "unplug")
 
         # send "contaminated" to Hytrack
         endoid = state.endo_status[serialno]['hytrack_id']
@@ -52,7 +80,11 @@ def eventUnplug(serialno, room):
 
 def eventUnplugTimeout(serialno):
     if check_and_log(serialno, "need intensive cleaning"):
-        state.endo_status[serialno]['no'] = state.STATUS_INTENSIVE_CLEANING_NEEDED
+        set_status(
+            serialno,
+            state.STATUS_INTENSIVE_CLEANING_NEEDED,
+            source="dashboard",
+            reason="unplug_timeout")
 
 
 
@@ -62,6 +94,7 @@ def eventContamination(serialno):
             state.STATUS_MANUAL_CLEANING_NEEDED,
             state.STATUS_INTENSIVE_CLEANING_NEEDED):
 
+            previous_status = begin_update(serialno)
             # When the Hytrack station changed from IsCompleted changes to a
             # station that is lower than IsDisinfection this indicates a 
             #contamination.
@@ -71,19 +104,23 @@ def eventContamination(serialno):
             # do not change location
             now_seconds = hytrack_rest_client.quicktime()
             state.endo_status[serialno]['timestamp_last_mqtt'] = now_seconds
+            finish_update(serialno, previous_status, "hytrack", "contamination")
 
 
 
 def eventManualCleaningSuccessful(serialno):
     if check_and_log(serialno, "manual cleaning successful"):
+        previous_status = begin_update(serialno)
         state.endo_status[serialno]['no'] = state.STATUS_MANUAL_CLEANING
         state.endo_status[serialno]['location'] = config.config['dirty_location']
+        finish_update(serialno, previous_status, "hytrack", "manual_cleaning_successful")
             # add text "Vorgereinigt" ?
 
 
 
 def eventDisinfectionRunning(serialno, location, expected_end):
     if check_and_log(serialno, "start cleaning"):
+        previous_status = begin_update(serialno)
         now_seconds = hytrack_rest_client.quicktime()
         includes_drying = etd_program_includes_drying(expected_end, now_seconds)
         if includes_drying:
@@ -96,6 +133,7 @@ def eventDisinfectionRunning(serialno, location, expected_end):
         state.endo_status[serialno]['reprocessing_complete'] = False
         state.endo_status[serialno]['release_requested'] = False
         state.endo_status[serialno]['etd_program_includes_drying'] = includes_drying
+        finish_update(serialno, previous_status, "hytrack", "disinfection_running")
 
 
 
@@ -105,12 +143,14 @@ def eventDryingRunning(serialno, location):
             logger.logevents.info(f"sn{serialno} drying is part of the long ETD program")
             return
 
+        previous_status = begin_update(serialno)
         now_seconds = hytrack_rest_client.quicktime()
         state.endo_status[serialno]['no'] = state.STATUS_DRYING
         state.endo_status[serialno]['location'] = location
         state.endo_status[serialno]['timestamp_expected_end'] = (
             now_seconds + config.config['drying_duration_seconds'])
         state.endo_status[serialno]['etd_program_includes_drying'] = False
+        finish_update(serialno, previous_status, "hytrack", "drying_running")
 
 
 
@@ -121,6 +161,7 @@ def make_available(serialno):
     if (status['no'] == state.STATUS_WAIT_FOR_RELEASE and
             status.get('reprocessing_complete') and
             status.get('release_requested')):
+        previous_status = begin_update(serialno)
         now_seconds = hytrack_rest_client.quicktime()
 
         status['no'] = state.STATUS_AVAILABLE
@@ -142,18 +183,21 @@ def make_available(serialno):
                 # >120 minutes:
                 ee = now_seconds + int(config.config['available_seconds'])
         status['timestamp_expected_end'] = ee
+        finish_update(serialno, previous_status, "hytrack", "released_available")
 
 
 
 def eventDryingCompleted(serialno):
     if check_and_log(serialno, "drying completed"):
         status = state.endo_status[serialno]
+        previous_status = begin_update(serialno)
         now_seconds = hytrack_rest_client.quicktime()
         status['no'] = state.STATUS_WAIT_FOR_RELEASE
         status['reprocessing_complete'] = True
         status['timestamp_expected_end'] = now_seconds
         status['timestamp_wait_for_release'] = now_seconds
         logger.logevents.info(f"sn{serialno} reprocessing complete; waiting for HyTrack release")
+        finish_update(serialno, previous_status, "hytrack", "reprocessing_complete")
         make_available(serialno)
 
 
@@ -167,7 +211,11 @@ def eventReleased(serialno):
 
 def eventAvailableTimeout(serialno):
     if check_and_log(serialno, "reprocessing needed"):
-        state.endo_status[serialno]['no'] = state.STATUS_REPROCESSING_NEEDED
+        set_status(
+            serialno,
+            state.STATUS_REPROCESSING_NEEDED,
+            source="dashboard",
+            reason="available_timeout")
             # dont modify other values
 
 
@@ -205,7 +253,11 @@ def eventErrorEndoscope(serialno, location):
             logger.logevents.error(f"sn{serialno} gets ETD error but is not in state cleaning")
         else:
             #state.endo_status[serialno]['location'] = location # not necessary
-            state.endo_status[serialno]['no'] = state.STATUS_ETD_ERROR
+            set_status(
+                serialno,
+                state.STATUS_ETD_ERROR,
+                source="hytrack",
+                reason="device_error")
 
 
 
@@ -215,6 +267,21 @@ def eventNoErrorEndoscope(serialno, location):
         now_seconds = hytrack_rest_client.quicktime()
         expected_end = state.endo_status[serialno]['timestamp_expected_end']
         if etd_program_includes_drying(expected_end, now_seconds):
-            state.endo_status[serialno]['no'] = state.STATUS_WAIT_FOR_RELEASE
+            set_status(
+                serialno,
+                state.STATUS_WAIT_FOR_RELEASE,
+                source="hytrack",
+                reason="device_error_fixed")
         else:
-            state.endo_status[serialno]['no'] = state.STATUS_CLEANING
+            set_status(
+                serialno,
+                state.STATUS_CLEANING,
+                source="hytrack",
+                reason="device_error_fixed")
+
+
+def eventLocationSet(serialno, location, source="mqtt", reason="external_location_set"):
+    if check_and_log(serialno, f"location set to '{location}' by {source}"):
+        set_location(serialno, location, source=source, reason=reason)
+        return True
+    return False

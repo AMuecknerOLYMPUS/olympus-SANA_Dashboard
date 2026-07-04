@@ -13,7 +13,8 @@ docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build
 ```
 
 Das Dashboard ist danach unter Port `5001` erreichbar. Der Mock läuft auf Port
-`5000`.
+`5000`. Zusätzlich läuft in der Mock-Umgebung ein Mosquitto-Broker auf Port
+`1883`.
 
 Die Mock-Konfiguration des Dashboards liegt in:
 
@@ -26,6 +27,14 @@ Dort ist die HyTrack-URL auf den Compose-Service gesetzt:
 ```json
 "hytrack_base_uri": "http://hytrack-mock:5000/ifx/"
 ```
+
+Für MQTT nutzt die Mock-Konfiguration den Compose-Service:
+
+```json
+"mqtt_ip": "mqtt-broker"
+```
+
+Der Broker ist vom Host aus unter `localhost:1883` erreichbar.
 
 ## Aktuelle Mock-Endpunkte
 
@@ -45,11 +54,11 @@ Das Start-Szenario kann über die Environment-Variable
 `HYTRACK_MOCK_SCENARIO` gesetzt werden. Aktuell verfügbar:
 
 - `idle`: Geräte leer, Endoskope ohne aktive HyTrack-Station
-- `cleaning`: Endoskop `1001` läuft in der Mock-ETD
-- `long_etd`: Endoskop `1001` läuft in einem langen ETD-Programm
+- `cleaning`: Kinderklinik-Endoskop `1001` / `1234567` läuft in der Mock-ETD
+- `long_etd`: Kinderklinik-Endoskop `1001` / `1234567` läuft in einem langen ETD-Programm
 - `error`: Mock-ETD meldet Fehler
-- `wait_for_release`: Trocknung/Aufbereitung für Endoskop `1001` ist abgeschlossen, aber HyTrack meldet keine Freigabe
-- `released`: Endoskop `1001` meldet HyTrack-Freigabe
+- `wait_for_release`: Trocknung/Aufbereitung für Kinderklinik-Endoskop `1001` / `1234567` ist abgeschlossen, aber HyTrack meldet keine Freigabe
+- `released`: Kinderklinik-Endoskop `1001` / `1234567` meldet HyTrack-Freigabe
 
 Beispiel:
 
@@ -120,6 +129,37 @@ curl -X POST http://localhost:5000/mock/scenario/wait_for_release
 Nach dem nächsten HyTrack-Refresh sollte Endoskop `1001` im Status
 `Warten auf Freigabe` stehen. Nach weiteren 30 Sekunden sollte die
 Überfällig-Warnung sichtbar werden.
+
+## MQTT-Tests mit Kinderklinik-Endoskop
+
+Das Mock-Endoskop `1001` hat die Seriennummer `1234567` und wird dadurch von
+der Default-Klassifizierung der Gruppe `Kinderklinik` zugeordnet.
+
+Statusevents abonnieren:
+
+```bash
+mosquitto_sub -h localhost -p 1883 -t 'dashboard/events/endoscopes/kinderklinik/+/status' -v
+```
+
+Szenario auslösen:
+
+```bash
+curl -X POST http://localhost:5000/mock/scenario/cleaning
+```
+
+Location per MQTT setzen:
+
+```bash
+mosquitto_pub -h localhost -p 1883 \
+  -t 'dashboard/commands/endoscopes/kinderklinik/1234567/location/set' \
+  -m '{"location":"Kinderklinik OP 2","source":"test","reason":"manual_update"}'
+```
+
+Ack abonnieren:
+
+```bash
+mosquitto_sub -h localhost -p 1883 -t 'dashboard/commands/endoscopes/kinderklinik/+/location/ack' -v
+```
 
 ## Vorbereitung für spätere echte Fixtures
 

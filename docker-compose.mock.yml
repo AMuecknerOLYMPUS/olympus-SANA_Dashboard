@@ -3,8 +3,17 @@ services:
     depends_on:
       hytrack-mock:
         condition: service_started
+      mqtt-broker:
+        condition: service_started
     volumes:
       - ./backend/config.mock.json:/app/config.json
+
+  mqtt-broker:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
 
   hytrack-mock:
     image: sana-hytrack-mock:latest
