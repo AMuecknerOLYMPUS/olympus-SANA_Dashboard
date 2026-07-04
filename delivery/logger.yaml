@@ -1,0 +1,65 @@
+version: 1
+
+formatters:
+  theFormatter:
+    format: '%(asctime)s %(message)s'
+    datefmt: '%Y-%m-%d %H:%M:%S'
+
+handlers:
+  shh:
+    class: logging.StreamHandler
+    level: WARNING
+    formatter: theFormatter
+  rhh:
+    class: logging.handlers.RotatingFileHandler
+    level: DEBUG
+    formatter: theFormatter
+    filename: logger/hytrack.log
+    maxBytes: 31457280  # 30 MiB
+    backupCount: 10
+
+  she:
+    class: logging.StreamHandler
+    level: INFO
+    formatter: theFormatter
+  rhe:
+    class: logging.handlers.RotatingFileHandler
+    level: DEBUG
+    formatter: theFormatter
+    filename: logger/events.log
+    maxBytes: 31457280  # 30 MiB
+    backupCount: 10
+
+  shg:
+    class: logging.StreamHandler
+    level: INFO
+    formatter: theFormatter
+  rhg:
+    class: logging.handlers.RotatingFileHandler
+    level: DEBUG
+    formatter: theFormatter
+    filename: logger/general.log
+    maxBytes: 10485760  # 10 MiB
+    backupCount: 10
+
+  rsg:
+    class: logging.handlers.RotatingFileHandler
+    level: DEBUG
+    formatter: theFormatter
+    filename: logger/stdout.log
+    maxBytes: 10485760  # 10 MiB
+    backupCount: 10
+
+loggers:
+  hytrack:
+    level: DEBUG
+    handlers: [shh, rhh]
+  events:
+    level: DEBUG
+    handlers: [she, rhe]
+  general:
+    level: DEBUG
+    handlers: [shg, rhg]
+  stdout:
+    level: INFO
+    handlers: [rsg] # logging stdout to stdout results in an infinite loop!

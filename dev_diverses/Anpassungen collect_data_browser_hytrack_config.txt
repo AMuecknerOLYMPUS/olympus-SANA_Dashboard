@@ -1,0 +1,209 @@
+Ich habe die Datei entsprechend erweitert: [collect\_data.py](blob:https://m365.cloud.microsoft/88bf1379-4119-4265-8adf-df8de6d654ef)
+
+## Was jetzt zusätzlich umgesetzt ist
+
+Neben der bereits eingebauten:
+
+* **zeitbasierten Seitenumschaltung für alle Browser**
+* **MQTT-initialisierten, verzögerten Scheduler-Startlogik**
+* **SIGTERM / SIGINT / atexit-Behandlung**
+
+ist jetzt auch das **Hytrack-Refresh-Intervall über die `config.json` konfigurierbar**.
+
+***
+
+# Neue Konfigurationsoptionen in `config.json`
+
+Bitte ergänze in deiner `config.json` diese beiden Felder:
+
+```json
+{
+  "page_switch_seconds": 10,
+  "hytrack_refresh_seconds": 60
+}
+```
+
+## Bedeutung
+
+### `page_switch_seconds`
+
+* steuert, **wie oft die angezeigte Dashboard-Seite wechselt**
+* gilt **global für alle Browser**
+* alle Browser sehen im gleichen Zeitfenster dieselbe Seite
+
+### `hytrack_refresh_seconds`
+
+* steuert das **Intervall der Hytrack-Aktualisierung im Background Scheduler**
+* ersetzt den bisher fest verdrahteten Wert `60`
+
+***
+
+# Was sich im Python-Code geändert hat
+
+## 1) Hytrack-Refresh-Intervall ist jetzt konfigurierbar
+
+Im Scheduler-Start wird das Intervall jetzt aus der Config gelesen:
+
+```python
+refresh_interval_seconds = int(config.config.get('hytrack_refresh_seconds', 60))
+```
+
+Wenn der Wert ungültig ist (`<= 0`), wird automatisch auf **60 Sekunden** zurückgefallen.
+
+### Der Job wird jetzt so registriert:
+
+```python
+scheduler.add_job(
+    refresh_hytrack_data,
+    trigger='interval',
+    seconds=refresh_interval_seconds,
+    max_instances=1,
+    coalesce=True,
+    id='update_time_job',
+    replace_existing=True
+)
+```
+
+***
+
+## 2) Seitenwechsel bleibt global und zeitbasiert
+
+Die Seitenauswahl für das Dashboard erfolgt weiterhin über:
+
+```python
+switch_interval_seconds = int(config.config.get('page_switch_seconds', 10))
+page_index = int((now_seconds // switch_interval_seconds) % page_count)
+```
+
+### Wirkung
+
+* alle Browser sehen zur selben Zeit dieselbe Seite
+* keine request-basierte Umschaltung mehr
+* keine gegenseitige Beeinflussung zwischen mehreren Clients
+
+***
+
+## 3) Änderungen an der Config werden zur Laufzeit übernommen
+
+Wenn deine Anwendung über den bestehenden Endpoint
+
+```http
+PUT /sana/config
+```
+
+eine neue Konfiguration bekommt, dann wird jetzt auch der Scheduler **neu gestartet**, damit Änderungen an `hytrack_refresh_seconds` (und indirekt an der Startlogik) **ohne Container-Neustart** wirksam werden.
+
+### Eingebaut wurde:
+
+```python
+if scheduler_started:
+    logger.loggeneral.info("Restarting background scheduler after configuration update")
+    stop_background_scheduler()
+    delayed_start_background_scheduler(delay_seconds=10, run_immediately=True)
+```
+
+***
+
+# Praktische Folge
+
+## Wenn du `config.json` änderst und neu lädst:
+
+* `page_switch_seconds` beeinflusst sofort die Seitenumschaltung beim nächsten Request
+* `hytrack_refresh_seconds` wird durch den Scheduler-Neustart übernommen
+
+***
+
+# Beispiel für eine sinnvolle `config.json`
+
+```json
+{
+  "heading": "Dashboard",
+  "refresh_display_seconds": 5,
+  "page_switch_seconds": 10,
+  "hytrack_refresh_seconds": 60,
+  "pages": [
+    [
+      { "heading": "Page 1" }
+    ],
+    [
+      { "heading": "Page 2" }
+    ]
+  ]
+}
+```
+
+***
+
+# Exakte Docker-Kommandos für deinen Service `sana-dashboard`
+
+## Datei in den laufenden Container kopieren
+
+```bash
+docker cp collect_data.py $(docker compose ps -q sana-dashboard):/app/collect_data.py
+```
+
+## Service neu starten
+
+```bash
+docker compose restart sana-dashboard
+```
+
+## Logs live ansehen
+
+```bash
+docker compose logs -f sana-dashboard
+```
+
+***
+
+# Worauf du im Log jetzt achten solltest
+
+## Beim Start
+
+```text
+MQTT client initialized, background scheduler start scheduled in 10 seconds
+Starting background scheduler after startup delay of 10 seconds
+Background scheduler started with hytrack refresh interval 60 seconds
+```
+
+## Beim Dashboard
+
+```text
+Dashboard rendered page 0 with servertime ...
+Dashboard rendered page 1 with servertime ...
+```
+
+## Bei Config-Update
+
+```text
+Restarting background scheduler after configuration update
+```
+
+***
+
+# Empfehlung für deine `config.json`
+
+Wenn du möchtest, kannst du jetzt z. B. so testen:
+
+```json
+"page_switch_seconds": 15,
+"hytrack_refresh_seconds": 30
+```
+
+Dann gilt:
+
+* Seitenwechsel alle **15 Sekunden**
+* Hytrack-Aktualisierung alle **30 Sekunden**
+
+***
+
+# Hinweis
+
+Ich habe die Datei so gebaut, dass ungültige Werte abgesichert sind:
+
+* `page_switch_seconds <= 0` → Fallback auf `10`
+* `hytrack_refresh_seconds <= 0` → Fallback auf `60`
+
+***
+
+Wenn du möchtest, kann ich dir als Nächstes auch noch eine **Unified-Diff-Ansicht dieser letzten Version** erzeugen oder dir direkt ein **konkretes JSON-Patch-Beispiel für deine bestehende `config.json`** schreiben.

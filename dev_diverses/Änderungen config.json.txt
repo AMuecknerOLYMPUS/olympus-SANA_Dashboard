@@ -1,0 +1,112 @@
+Gerne — ich habe die Datei jetzt **direkt als `config.json`** gespeichert:
+
+[config.json](blob:https://m365.cloud.microsoft/5ab55cb2-4459-430e-9b8b-27417acdf847)
+
+## Diff-Übersicht
+
+### Zusammenfassung
+
+* **Vorher:** 53 Einträge
+* **Neu:** 51 Einträge
+* **Unverändert übernommen:** 41 Einträge
+* **Neu hinzugekommen:** 10 Einträge
+* **Entfernt:** 12 Einträge
+
+***
+
+## Neu hinzugekommen
+
+Diese Nummern waren vorher **nicht** in `whitelist_endoscopes` enthalten und sind jetzt neu drin:
+
+```text
+2209521
+2516141
+2505255
+2510511
+7514909
+2201537
+B120720
+2500549
+2405680
+2230366
+```
+
+***
+
+## Entfernt
+
+Diese Nummern waren vorher enthalten und sind jetzt **nicht mehr** in der Liste:
+
+```text
+2000777
+2063520
+2100238
+2142140
+2201335
+2345465
+2405179
+2442600
+2495242
+2501547
+2812501
+A120124
+```
+
+***
+
+## Inhaltlich unverändert übernommen
+
+Diese Einträge waren schon vorhanden und bleiben weiterhin enthalten:
+
+```text
+2013668
+2962628
+2741919
+2000984
+2000586
+2612802
+2900118
+2000183
+2910222
+2026386
+2000457
+2000657
+A120230
+2023276
+2100268
+2020508
+2100276
+2100221
+2144087
+2112436
+2000607
+2101126
+2242769
+2763096
+2244840
+2226149
+2203190
+2200790
+2202080
+B120836
+2203392
+2301709
+2304597
+2345653
+2304632
+2302991
+2301048
+2301759
+2300652
+2063505
+2063421
+```
+
+Wenn du möchtest, kann ich dir im nächsten Schritt auch noch eine **klassische Unified-Diff Darstellung** erzeugen, also im Stil von:
+
+```diff
+- alter_wert
++ neuer_wert
+```
+
+oder ich kann zusätzlich prüfen, ob alle neuen Nummern **eindeutig** sind und **keine Dubletten** enthalten.

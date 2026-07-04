@@ -1,0 +1,426 @@
+{
+    "column_titles": [
+        "Typ",
+        "Name/SN",
+        "Status",
+        "Standort"
+    ],
+    "etd_errors": [
+        "ETD Double 9",
+        "ETD Double X"
+    ],
+    "groups": [
+        {
+            "endoscopes": [
+                {
+                    "location": "",
+                    "name": "628",
+                    "serialno": "2962628",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "CF-HQ190I"
+                },
+                {
+                    "location": "Reprocessing: dirty side",
+                    "name": "118",
+                    "serialno": "2900118",
+                    "status": {
+                        "elapsed_seconds": 0,
+                        "msg": "Cleaning",
+                        "no": 10,
+                        "remaining_seconds": 0,
+                        "submsg": ""
+                    },
+                    "type": "PCF-H190TI"
+                },
+                {
+                    "location": "",
+                    "name": "183",
+                    "serialno": "2000183",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "PCF-H190TI"
+                },
+                {
+                    "location": "",
+                    "name": "457",
+                    "serialno": "2000457",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "CF-HQ1100DL"
+                },
+                {
+                    "location": "Reprocessing: dirty side",
+                    "name": "276",
+                    "serialno": "2100276",
+                    "status": {
+                        "elapsed_seconds": 0,
+                        "msg": "Cleaning",
+                        "no": 10,
+                        "remaining_seconds": 0,
+                        "submsg": ""
+                    },
+                    "type": "CF-HQ1100DI"
+                },
+                {
+                    "location": "",
+                    "name": "221",
+                    "serialno": "2100221",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "PCF-H190TI"
+                },
+                {
+                    "location": "",
+                    "name": "607",
+                    "serialno": "2000607",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "CF-EZ1500DL"
+                },
+                {
+                    "location": "",
+                    "name": "126",
+                    "serialno": "2101126",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "CF-EZ1500DL"
+                },
+                {
+                    "location": "",
+                    "name": "335",
+                    "serialno": "2201335",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "CF-EZ1500DL"
+                },
+                {
+                    "location": "",
+                    "name": "790",
+                    "serialno": "2200790",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "CF-HQ1100DI"
+                },
+                {
+                    "location": "CLEANER UNKNOWN",
+                    "name": "048",
+                    "serialno": "2301048",
+                    "status": {
+                        "elapsed_seconds": 0,
+                        "msg": "Cleaning",
+                        "no": 5,
+                        "remaining_seconds": 0,
+                        "submsg": ""
+                    },
+                    "type": "CF-HQ1100DI"
+                },
+                {
+                    "location": "",
+                    "name": "759",
+                    "serialno": "2301759",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "CF-EZ1500DL"
+                }
+            ],
+            "title": "Colonoscopes"
+        },
+        {
+            "endoscopes": [
+                {
+                    "location": "",
+                    "name": "668",
+                    "serialno": "2013668",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "BF-P190"
+                },
+                {
+                    "location": "",
+                    "name": "386",
+                    "serialno": "2026386",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "BF-H190"
+                },
+                {
+                    "location": "Reprocessing: clean side",
+                    "name": "268",
+                    "serialno": "2100268",
+                    "status": {
+                        "elapsed_seconds": 21414,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "BF-1TH1100"
+                }
+            ],
+            "title": "Bronchoscopes"
+        },
+        {
+            "endoscopes": [
+                {
+                    "location": "",
+                    "name": "919",
+                    "serialno": "2741919",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-1TH190"
+                },
+                {
+                    "location": "",
+                    "name": "984",
+                    "serialno": "2000984",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-EZ1500"
+                },
+                {
+                    "location": "",
+                    "name": "586",
+                    "serialno": "2000586",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-EZ1500"
+                },
+                {
+                    "location": "",
+                    "name": "802",
+                    "serialno": "2612802",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-HQ190"
+                },
+                {
+                    "location": "",
+                    "name": "547",
+                    "serialno": "2501547",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-XP190N"
+                },
+                {
+                    "location": "",
+                    "name": "657",
+                    "serialno": "2000657",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-1100"
+                },
+                {
+                    "location": "",
+                    "name": "777",
+                    "serialno": "2000777",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-1100"
+                },
+                {
+                    "location": "",
+                    "name": "087",
+                    "serialno": "2144087",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-1TH190"
+                },
+                {
+                    "location": "",
+                    "name": "840",
+                    "serialno": "2244840",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-1TH190"
+                },
+                {
+                    "location": "",
+                    "name": "190",
+                    "serialno": "2203190",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-EZ1500"
+                },
+                {
+                    "location": "",
+                    "name": "080",
+                    "serialno": "2202080",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-1100"
+                },
+                {
+                    "location": "",
+                    "name": "597",
+                    "serialno": "2304597",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-EZ1500"
+                },
+                {
+                    "location": "",
+                    "name": "653",
+                    "serialno": "2345653",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-1TH190"
+                },
+                {
+                    "location": "",
+                    "name": "632",
+                    "serialno": "2304632",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-EZ1500"
+                },
+                {
+                    "location": "",
+                    "name": "991",
+                    "serialno": "2302991",
+                    "status": {
+                        "elapsed_seconds": 1215897,
+                        "msg": "Reprocessing needed",
+                        "no": 7,
+                        "remaining_seconds": 0,
+                        "submsg": "Last reprocessed:"
+                    },
+                    "type": "GIF-1100"
+                }
+            ],
+            "title": "Gastroscopes"
+        },
+        {
+            "endoscopes": [],
+            "title": "Ureteroscopes"
+        }
+    ],
+    "heading": "Endoscope Dashboard",
+    "refresh_seconds": 20,
+    "server_time": "2024-11-06 18:09"
+}

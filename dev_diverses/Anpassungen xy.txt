@@ -1,0 +1,285 @@
+Ich habe das Skript entsprechend angepasst und als neue Datei erzeugt: [collect\_data.py](blob:https://m365.cloud.microsoft/13ecfc6b-2d79-46bf-8dec-c2507d20c7ba)
+
+## Was geändert wurde
+
+Die neue Version startet den Background Scheduler jetzt **nicht sofort**, sondern:
+
+1. **erst nachdem** `obs_mqtt.check_connection()` erfolgreich durchgelaufen ist
+2. **zusätzlich mit 10 Sekunden Verzögerung**
+3. anschließend wird der Scheduler gestartet und danach optional sofort `refresh_hytrack_data()` ausgeführt
+
+***
+
+## Technische Umsetzung
+
+### Neu hinzugefügt
+
+* `scheduler_start_timer = None`
+* `delayed_start_background_scheduler(delay_seconds=10, run_immediately=True)`
+* `stop_background_scheduler()`
+
+### Neuer Ablauf beim Start
+
+Statt sofort:
+
+```python
+obs_mqtt.check_connection()
+start_background_scheduler(run_immediately=True)
+```
+
+läuft jetzt:
+
+```python
+obs_mqtt.check_connection()
+delayed_start_background_scheduler(delay_seconds=10, run_immediately=True)
+atexit.register(stop_background_scheduler)
+```
+
+### So funktioniert die Verzögerung
+
+Intern wird ein `threading.Timer` verwendet:
+
+```python
+scheduler_start_timer = threading.Timer(delay_seconds, _delayed_start)
+scheduler_start_timer.daemon = True
+scheduler_start_timer.start()
+```
+
+Damit blockiert der App-Start nicht unnötig, und der Scheduler startet erst **10 Sekunden nach erfolgreicher MQTT-Initialisierung**.
+
+***
+
+## Warum diese Variante sinnvoll ist
+
+Das ist robuster für dein beschriebenes Verhalten in der VM, weil:
+
+* MQTT erst vollständig initialisiert wird
+* der Scheduler **nicht mitten in der Startphase** losläuft
+* ein mögliches Timing-/Initialisierungsproblem entschärft wird
+* Gunicorn weiter normal starten kann
+
+***
+
+## Relevante neue Logmeldungen
+
+In den Logs solltest du jetzt Meldungen sehen wie:
+
+```text
+MQTT client initialized, background scheduler start scheduled in 10 seconds
+Starting background scheduler after startup delay of 10 seconds
+Background scheduler started
+Hytrack data refresh at: ...
+```
+
+***
+
+## Exakte Kommandos für deinen Compose-Service `sana-dashboard`
+
+### Datei in den laufenden Container kopieren
+
+```bash
+docker cp collect_data.py $(docker compose ps -q sana-dashboard):/app/collect_data.py
+```
+
+### Service neu starten
+
+```bash
+docker compose restart sana-dashboard
+```
+
+### Logs live ansehen
+
+```bash
+docker compose logs -f sana-dashboard
+```
+
+***
+
+## Kompakter Ablauf
+
+```bash
+docker cp collect_data.py $(docker compose ps -q sana-dashboard):/app/collect_data.py
+docker compose restart sana-dashboard
+docker compose logs -f sana-dashboard
+```
+
+***
+
+## Worauf du im Log achten solltest
+
+Direkt nach dem Neustart zuerst:
+
+```text
+MQTT client initialized, background scheduler start scheduled in 10 seconds
+```
+
+ca. 10 Sekunden später dann:
+
+```text
+Starting background scheduler after startup delay of 10 seconds
+Background scheduler started
+```
+
+und danach:
+
+```text
+Hytrack data refresh at: ...
+```
+
+***
+
+Wenn du möchtest, kann ich dir im nächsten Schritt auch noch eine **Diff-Übersicht zwischen der ursprünglichen Datei und dieser neuen Version** zusammenfassen, damit du die Änderungen schneller reviewen kannst.
+
+
+Hier ist die **Unified-Diff-Ansicht** zwischen `collect_data_fixAM.py` und der angepassten Version `collect_data.py` mit **verzögertem Scheduler-Start nach MQTT-Initialisierung**.
+
+> Zur Nachvollziehbarkeit habe ich die angepasste Version in dieser Sitzung rekonstruiert: [collect\_data\_recreated.py](blob:https://m365.cloud.microsoft/f8ea5431-9d20-44cd-8522-a4bb9a4bd722)
+
+```diff
+--- collect_data_fixAM.py
++++ collect_data.py
+@@ -10,6 +10,7 @@
+ import zoneinfo
+ 
+ import sys
++import atexit
+ 
+ import config
+ import events
+@@ -25,6 +26,11 @@
+ MEZ = zoneinfo.ZoneInfo("Europe/Berlin")
+ 
+ current_page = -1 # to start with first page
++
++# Background scheduler singleton for gunicorn worker
++scheduler = None
++scheduler_started = False
++scheduler_start_timer = None
+ 
+ 
+ # ---------------------------------------------------------------
+@@ -55,6 +61,80 @@
+     except Exception:
+         logger.loggeneral.exception("Exception during Hytrack refresh")
+ 
++
++def start_background_scheduler(run_immediately=True):
++    global scheduler, scheduler_started
++
++    if scheduler_started:
++        logger.loggeneral.info("Background scheduler already started - skipping")
++        return
++
++    scheduler = BackgroundScheduler(daemon=True)
++    scheduler.add_job(
++        refresh_hytrack_data,
++        trigger='interval',
++        seconds=60,
++        max_instances=1,
++        coalesce=True,
++        id='update_time_job',
++        replace_existing=True
++    )
++    scheduler.start()
++    scheduler_started = True
++    logger.loggeneral.info("Background scheduler started")
++
++    if run_immediately:
++        refresh_hytrack_data()
++
++
++def delayed_start_background_scheduler(delay_seconds=10, run_immediately=True):
++    global scheduler_start_timer
++
++    if scheduler_started:
++        logger.loggeneral.info("Background scheduler already started before delayed start - skipping")
++        return
++
++    if scheduler_start_timer is not None and scheduler_start_timer.is_alive():
++        logger.loggeneral.info("Background scheduler start timer already active - skipping")
++        return
++
++    def _delayed_start():
++        try:
++            logger.loggeneral.info(
++                f"Starting background scheduler after startup delay of {delay_seconds} seconds"
++            )
++            start_background_scheduler(run_immediately=run_immediately)
++        except Exception:
++            logger.loggeneral.exception("Failed to start background scheduler after delay")
++
++    logger.loggeneral.info(
++        f"MQTT client initialized, background scheduler start scheduled in {delay_seconds} seconds"
++    )
++    scheduler_start_timer = threading.Timer(delay_seconds, _delayed_start)
++    scheduler_start_timer.daemon = True
++    scheduler_start_timer.start()
++
++
++def stop_background_scheduler():
++    global scheduler, scheduler_started, scheduler_start_timer
++
++    if scheduler_start_timer is not None:
++        try:
++            scheduler_start_timer.cancel()
++        except Exception:
++            logger.loggeneral.exception("Failed to cancel scheduler start timer")
++        finally:
++            scheduler_start_timer = None
++
++    if scheduler is not None:
++        try:
++            scheduler.shutdown(wait=False)
++            logger.loggeneral.info("Background scheduler stopped")
++        except Exception:
++            logger.loggeneral.exception("Failed to stop background scheduler")
++        finally:
++            scheduler = None
++            scheduler_started = False
++
+ 
+ # search in config['classify'] for a matching group
+@@ -306,7 +386,10 @@
+ 
+ state.init(obs_hytrack.init())
+ 
++# Ensure the MQTT client is initialized before scheduling the delayed APScheduler start
+ obs_mqtt.check_connection()
++delayed_start_background_scheduler(delay_seconds=10, run_immediately=True)
++atexit.register(stop_background_scheduler)
+ 
+ 
+ 
+```
+
+## Kurz erklärt, was in der Diff entscheidend ist
+
+### Neu hinzugekommen
+
+* `import atexit`
+* globale Variablen:
+  * `scheduler`
+  * `scheduler_started`
+  * `scheduler_start_timer`
+* neue Funktionen:
+  * `start_background_scheduler(...)`
+  * `delayed_start_background_scheduler(...)`
+  * `stop_background_scheduler()`
+
+### Startlogik geändert
+
+Vorher wurde nur `obs_mqtt.check_connection()` ausgeführt.  
+Jetzt folgt danach zusätzlich:
+
+```python
+delayed_start_background_scheduler(delay_seconds=10, run_immediately=True)
+atexit.register(stop_background_scheduler)
+```
+
+### Wirkung
+
+* MQTT wird zuerst initialisiert
+* der Scheduler startet dann **10 Sekunden später**
+* beim Stoppen des Prozesses wird der Timer/Scheduler sauber beendet
+
+Wenn du möchtest, kann ich dir als Nächstes auch noch eine **kommentierte Diff-Version** erstellen, bei der ich **jede Änderung Zeile für Zeile erläutere**.

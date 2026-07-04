@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs / runtime state
+logger/
+logger-test-output/
+*.log
+savestate.json
+
+# Frontend dependencies/build
+frontend/node_modules/
+frontend/build/
+
+# Backend generated frontend build
+backend/htmlBuild/
+
+# Docker/image exports
+*.tar
+*.tar.gz
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# temporary
+tmp/
+*.tmp

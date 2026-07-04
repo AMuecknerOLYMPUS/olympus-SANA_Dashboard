@@ -1,0 +1,150 @@
+Hier ist die angepasste Datei: [collect\_data.py](blob:https://m365.cloud.microsoft/96bb2d49-8eda-40de-8b40-fd1ab297ced9)
+
+## Was ich umgesetzt habe
+
+Ich habe die Datei so angepasst, dass:
+
+1. **alle Browser immer dieselbe Seite sehen**
+2. die Umschaltung **zeitbasiert** erfolgt (nicht mehr request-basiert)
+3. `page_switch_seconds` **über die `config.json` konfigurierbar** ist
+4. der **verzögerte Scheduler-Start nach MQTT-Initialisierung** erhalten bleibt
+5. `SIGTERM` / `SIGINT` sowie `atexit` weiterhin sauber behandelt werden
+
+***
+
+## Wichtige Änderung: serverseitige, zeitbasierte Seitenauswahl
+
+Die bisherige globale Request-Logik mit:
+
+```python
+current_page += 1
+```
+
+wurde ersetzt durch eine **zeitbasierte Berechnung**:
+
+```python
+switch_interval_seconds = int(config.config.get('page_switch_seconds', 10))
+page_index = int((now_seconds // switch_interval_seconds) % page_count)
+```
+
+### Wirkung
+
+* alle Browser, die im gleichen Zeitfenster anfragen, bekommen **dieselbe Seite**
+* kein gegenseitiges Beeinflussen mehr durch unterschiedliche Polling-Intervalle
+* sauber synchrones Verhalten für mehrere Clients
+
+***
+
+## Neue Konfiguration in `config.json`
+
+Damit die Umschaltung konfigurierbar ist, solltest du in deiner `config.json` zusätzlich z. B. diesen Eintrag setzen:
+
+```json
+"page_switch_seconds": 10
+```
+
+### Beispiel
+
+```json
+{
+  "heading": "Dashboard",
+  "refresh_display_seconds": 5,
+  "page_switch_seconds": 10,
+  "pages": [
+    [
+      { "heading": "Page 1" }
+    ],
+    [
+      { "heading": "Page 2" }
+    ]
+  ]
+}
+```
+
+### Bedeutung
+
+* `page_switch_seconds = 10`
+* Seite 0 wird 10 Sekunden lang angezeigt
+* dann Seite 1 für 10 Sekunden
+* dann wieder Seite 0 usw.
+
+***
+
+## Weitere Änderungen in der Datei
+
+### Beibehalten / integriert
+
+* verzögerter Start des Background Schedulers nach MQTT-Initialisierung
+* `SIGTERM`-/`SIGINT`-Handler
+* `atexit.register(stop_background_scheduler)`
+
+### Zusätzlich verbessert
+
+Falls in `config.config['pages']` keine Seiten vorhanden sind, liefert `/sana/dashboard` jetzt eine saubere Fehlermeldung statt eines undefinierten Verhaltens.
+
+***
+
+## Exakte Docker-Kommandos für deinen Service `sana-dashboard`
+
+### Datei in den laufenden Container kopieren
+
+```bash
+docker cp collect_data.py $(docker compose ps -q sana-dashboard):/app/collect_data.py
+```
+
+### Service neu starten
+
+```bash
+docker compose restart sana-dashboard
+```
+
+### Logs live ansehen
+
+```bash
+docker compose logs -f sana-dashboard
+```
+
+***
+
+## Was du nach dem Neustart prüfen solltest
+
+### 1. Scheduler-Start
+
+Im Log solltest du sehen:
+
+```text
+MQTT client initialized, background scheduler start scheduled in 10 seconds
+Starting background scheduler after startup delay of 10 seconds
+Background scheduler started
+```
+
+### 2. Dashboard-Rendering
+
+Im Log solltest du nun sehen, dass die Seite **zeitbasiert** gerendert wird, z. B.:
+
+```text
+Dashboard rendered page 0 with servertime ...
+Dashboard rendered page 0 with servertime ...
+Dashboard rendered page 1 with servertime ...
+```
+
+Wenn mehrere Browser gleichzeitig pollen, sollten sie **zur gleichen Zeit denselben `page_index`** bekommen.
+
+***
+
+## Hinweis zur `config.json`
+
+Falls deine bereits vorhandene `config.json` den Wert noch nicht enthält, greift automatisch der Default:
+
+```python
+config.config.get('page_switch_seconds', 10)
+```
+
+Das heißt:
+
+* ohne Eintrag → Standard = **10 Sekunden**
+* mit Eintrag → dein konfigurierter Wert wird verwendet
+
+***
+
+Wenn du möchtest, kann ich dir als Nächstes auch noch eine **Unified-Diff-Ansicht genau dieser letzten Version** gegenüber deinem ursprünglichen Skript erzeugen oder dir direkt ein **konkretes Beispiel für die Anpassung deiner `config.json`** formulieren.

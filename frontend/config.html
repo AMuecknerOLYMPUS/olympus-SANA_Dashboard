@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Endoscope Dashboard Configuration</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 40px;
+    background-color: #f4f4f9;
+    color: #333;
+  }
+  
+  h1 {
+    color: #0056b3;
+  }
+  
+  label {
+    display: block;
+    margin-top: 20px;
+    font-size: 16px;
+    color: #333;
+  }
+  
+  input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease-in-out;
+  }
+  
+  input:focus, textarea:focus, select:focus {
+    border-color: #0056b3;
+    outline: none;
+  }
+  
+  .input-array, .input-object {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+  
+  button {
+    padding: 10px 20px;
+    margin-top: 20px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease-in-out;
+  }
+  
+  button:hover {
+    background-color: #45a049;
+  }
+  
+  .button-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+  }
+  
+  .button-container button {
+    flex-grow: 1;
+    margin-right: 10px;
+  }
+  
+  .button-container button:last-child {
+    margin-right: 0;
+  }
+  </style>
+</head>
+<body>
+<h1>Endoscope Dashboard Configuration</h1>
+<form id="configForm"></form>
+<div class="button-container">
+  <button onclick="loadData()">Load</button>
+  <button onclick="saveData()">Save</button>
+</div>
+
+<script>
+  const apiPort = '5001';
+  const apiUrl = `${location.protocol}//${location.hostname}:${apiPort}`;
+
+  function createFormField(label, value, type = 'text') {
+    const container = document.createElement('div');
+    const labelElement = document.createElement('label');
+    labelElement.textContent = label;
+    const inputElement = document.createElement('input');
+    inputElement.type = type === 'number' ? 'number' : 'text';
+    inputElement.value = value;
+    inputElement.name = label.toLowerCase().replace(/\s+/g, '_');
+    container.appendChild(labelElement);
+    container.appendChild(inputElement);
+    return container;
+  }
+
+  function createArrayFields(label, values) {
+    const container = document.createElement('div');
+    container.className = 'input-array';
+    const labelElement = document.createElement('label');
+    labelElement.textContent = label + ':';
+    container.appendChild(labelElement);
+    values.forEach((value, index) => {
+      if (typeof value === 'object' && !Array.isArray(value)) {
+        container.appendChild(createObjectFields(`${label}[${index}]`, value));
+      } else {
+        const input = document.createElement('input');
+        input.type = typeof value === 'number' ? 'number' : 'text';
+        input.value = value;
+        input.name = `${label.toLowerCase().replace(/\s+/g, '_')}[]`;
+        container.appendChild(input);
+      }
+    });
+    return container;
+  }
+
+  function createObjectFields(label, object) {
+    const container = document.createElement('div');
+    container.className = 'input-object';
+    Object.keys(object).forEach(key => {
+      if (Array.isArray(object[key])) {
+        container.appendChild(createArrayFields(`${label}.${key}`, object[key]));
+      } else if (typeof object[key] === 'object') {
+        container.appendChild(createObjectFields(`${label}.${key}`, object[key]));
+      } else {
+        container.appendChild(createFormField(`${label}.${key}`, object[key], typeof object[key]));
+      }
+    });
+    return container;
+  }
+
+  function initializeForm(data) {
+    const form = document.getElementById('configForm');
+    form.innerHTML = '';
+    Object.keys(data).forEach(key => {
+      const value = data[key];
+      if (typeof value === 'string' || typeof value === 'number') {
+        form.appendChild(createFormField(key, value, typeof value));
+      } else if (Array.isArray(value)) {
+        form.appendChild(createArrayFields(key, value));
+      } else if (typeof value === 'object') {
+        form.appendChild(createObjectFields(key, value));
+      }
+    });
+  }
+
+  async function loadData() {
+    try {
+      const response = await fetch(`${apiUrl}/sana/config`);
+      if (!response.ok) throw new Error('Netzwerkantwort war nicht ok');
+      const data = await response.json();
+      initializeForm(data);
+      alert('Daten erfolgreich geladen.');
+    } catch (error) {
+      console.error('Fehler beim Laden der Daten:', error);
+      alert('Fehler beim Laden der Daten.');
+    }
+  }
+
+  async function saveData() {
+    const form = document.getElementById('configForm');
+    const data = {};
+    Array.from(form.elements).forEach(element => {
+        const key = element.name;
+        if (!key) return; // Ignore elements without names
+        if (key.includes('[]')) { // Check if the name suggests it is part of an array
+            const baseKey = key.slice(0, -2); // Remove the trailing '[]'
+            if (!data[baseKey]) {
+                data[baseKey] = []; // Initialize the array if it does not exist
+            }
+            data[baseKey].push(element.value); // Add the element value to the array
+        } else {
+            data[key] = element.value; // Handle regular input
+        }
+    });
+
+    try {
+        const response = await fetch(`${apiUrl}/sana/config`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        if (!response.ok) throw new Error('Speichern fehlgeschlagen');
+        alert('Daten erfolgreich gespeichert.');
+    } catch (error) {
+        console.error('Fehler beim Speichern der Daten:', error);
+        alert('Fehler beim Speichern der Daten.');
+    }
+}
+
+</script>
+</body>
+</html>

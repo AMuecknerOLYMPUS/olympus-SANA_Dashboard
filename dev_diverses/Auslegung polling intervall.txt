@@ -1,0 +1,240 @@
+Gute Frage — da bist du jetzt genau an dem Punkt, wo man **saubere Systemauslegung vs. unnötige Last** optimieren sollte 👍
+
+***
+
+# 🎯 Ziel
+
+* Seitenwechsel **alle ≥10s**, eher **20s**
+* bis zu **10 parallele Browser**
+* minimale Last
+* aber trotzdem **saubere, sichtbare Umschaltung ohne Verzögerung**
+
+***
+
+# 🧠 Grundprinzip
+
+Du hast zwei Zeitachsen:
+
+## 1. Server (Python)
+
+```json
+"page_switch_seconds": 20
+```
+
+➡ bestimmt: *Wann ist eine neue Seite gültig?*
+
+***
+
+## 2. Client (React Polling)
+
+➡ bestimmt: *Wie schnell merkt der Browser, dass sich die Seite geändert hat*
+
+***
+
+# ⚖️ Tradeoff
+
+| Polling Intervall | Verhalten                        | Last            |
+| ----------------- | -------------------------------- | --------------- |
+| sehr klein (1–2s) | sofortiger Wechsel               | höhere Last     |
+| mittel (3–5s)     | <5s Verzögerung                  | gut             |
+| groß (10–20s)     | Wechsel kann spät erkannt werden | sehr wenig Last |
+
+***
+
+# ✅ Empfehlung für dein Setup
+
+Du hast:
+
+* **page\_switch\_seconds ≈ 10–20s**
+* max **10 Browser**
+
+👉 optimale Werte:
+
+## 🔹 Empfohlen
+
+```text
+Polling Intervall: 3–5 Sekunden
+```
+
+***
+
+# 📊 Warum genau dieser Bereich sinnvoll ist
+
+## Beispiel (beste Praxis)
+
+```json
+"page_switch_seconds": 20
+```
+
+```text
+Polling: 5 Sekunden
+```
+
+### Ablauf
+
+* Seite wechselt serverseitig bei t=20s
+* Browser merkt es spätestens bei t=25s
+
+➡ max. Verzögerung: **5 Sekunden**
+
+✅ völlig akzeptabel für Dashboard  
+✅ minimaler Traffic
+
+***
+
+## Alternative (noch flüssiger)
+
+```text
+Polling: 3 Sekunden
+```
+
+➡ max. Delay: **3 Sekunden**
+
+***
+
+# 🚨 Was du vermeiden solltest
+
+## ❌ Zu seltenes Polling
+
+```text
+Polling: 20 Sekunden
+```
+
+Problem:
+
+* Seitenwechsel wird u. U. stark verzögert oder übersprungen
+* wirkt „unruhig“ oder „unlogisch“
+
+***
+
+## ❌ Zu aggressives Polling
+
+```text
+Polling: 1 Sekunde
+```
+
+Problem:
+
+* unnötige Last
+* bringt keinen echten Mehrwert bei 20s Wechsel
+
+***
+
+# 📈 Lastabschätzung (für deine Dimension)
+
+## Annahme
+
+* 10 Browser
+* Polling alle 5 Sekunden
+
+## Requests
+
+```text
+10 Browser / 5s = 2 Requests/Sekunde
+```
+
+➡ **extrem wenig Last**
+
+***
+
+## Selbst Worst Case (2 Sekunden)
+
+```text
+10 / 2s = 5 Requests/Sekunde
+```
+
+➡ Immer noch völlig unkritisch für Flask + Gunicorn
+
+***
+
+# 🧩 Optimale Kombination
+
+## Empfehlung
+
+### Backend (`config.json`)
+
+```json
+{
+  "page_switch_seconds": 20,
+  "hytrack_refresh_seconds": 60
+}
+```
+
+***
+
+### Frontend (React)
+
+```javascript
+setInterval(loadDashboard, 5000)
+```
+
+***
+
+# 🧠 Feinschliff (optional, aber sinnvoll)
+
+Wenn du es noch sauberer machen willst:
+
+## Variante 1 – Polling leicht < page\_switch\_seconds / 2
+
+Faustregel:
+
+```text
+polling_interval = page_switch_seconds / 3 bis /4
+```
+
+### Beispiel
+
+```text
+page_switch_seconds = 20
+polling = 5 → perfekt
+```
+
+***
+
+## Variante 2 – Sync mit Server-Zeit (advanced)
+
+Wenn du komplett perfekt synchron willst:
+
+* Server liefert:
+
+```json
+{
+  "server_time": "...",
+  "page_index": 1
+}
+```
+
+* Frontend kann Timer exakt darauf ausrichten
+
+➡ aktuell aber nicht notwendig für dich
+
+***
+
+# ✅ Klare Empfehlung für dich
+
+Für dein Setup:
+
+```text
+page_switch_seconds = 20
+polling = 5 Sekunden
+```
+
+Oder wenn du etwas schnellere Reaktion willst:
+
+```text
+polling = 3 Sekunden
+```
+
+***
+
+# 📌 Fazit
+
+* ✅ Polling ist notwendig
+* ✅ 3–5 Sekunden ist optimal
+* ✅ bei 10 Browsern absolut unkritisch
+* ❌ unter 2 Sekunden nicht sinnvoll
+* ❌ über 10 Sekunden führt zu sichtbarem Delay
+
+***
+
+Wenn du möchtest, kann ich dir noch eine **optimierte React-Implementierung mit `useEffect` + sauberem Cleanup** geben (inkl. Fehlerhandling und Retry).

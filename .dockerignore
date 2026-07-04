@@ -1,0 +1,37 @@
+# Git / metadata
+.git
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+
+# Local tooling / editors
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Frontend sources and local dependencies
+# Keep frontend/build out of the Docker context because the build artifacts
+# are copied into backend/htmlBuild before docker compose build is executed.
+frontend/node_modules/
+frontend/src/
+frontend/public/
+frontend/build/
+
+# Backend caches / logs
+backend/__pycache__/
+backend/*.log
+
+# Docker / local outputs
+*.tar

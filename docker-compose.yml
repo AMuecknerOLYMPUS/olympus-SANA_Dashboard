@@ -1,0 +1,11 @@
+services:
+  dashboard:
+    image: sana-dashboard:latest
+    build:
+      context: .
+      dockerfile: dockerfile
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./backend/config.json:/app/config.json
+      #- ./backend:/app

@@ -1,0 +1,20 @@
+{
+  "files": {
+    "main.css": "/static/css/main.869df8c5.css",
+    "main.js": "/static/js/main.352b8dbf.js",
+    "static/media/SegoeUI.ttf": "/static/media/SegoeUI.b127acafb23e1c48733e.ttf",
+    "static/media/InService.svg": "/static/media/InService.c94a38e6c22a4ef789656e63901e8a77.svg",
+    "static/media/Available.svg": "/static/media/Available.bdf4fdc60e95d357b5e79241e27fb23c.svg",
+    "static/media/Warning.svg": "/static/media/Warning.7f98c0294d3028e96811ecc15a560abe.svg",
+    "static/media/WarningOrange.svg": "/static/media/WarningOrange.883b93bb776013c29829f15d46817ab8.svg",
+    "static/media/Logo.svg": "/static/media/Logo.332b9feae1050ea14106627f88b82654.svg",
+    "index.html": "/index.html",
+    "static/media/Reprocessingneeded.svg": "/static/media/Reprocessingneeded.bb3bd0659f0e227a0d4d70f174acaffc.svg",
+    "main.869df8c5.css.map": "/static/css/main.869df8c5.css.map",
+    "main.352b8dbf.js.map": "/static/js/main.352b8dbf.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.869df8c5.css",
+    "static/js/main.352b8dbf.js"
+  ]
+}

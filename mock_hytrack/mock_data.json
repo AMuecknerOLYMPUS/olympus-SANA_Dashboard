@@ -1,0 +1,64 @@
+{
+  "endoscopes": [
+    {
+      "ID": "1001",
+      "SerialNumber": "2301709",
+      "TypeName": "GIF-HQ190",
+      "IsEnabled": true
+    },
+    {
+      "ID": "1002",
+      "SerialNumber": "2301703",
+      "TypeName": "CF-HQ190",
+      "IsEnabled": true
+    },
+    {
+      "ID": "1003",
+      "SerialNumber": "2026386",
+      "TypeName": "BF-H190",
+      "IsEnabled": true
+    },
+    {
+      "ID": "1004",
+      "SerialNumber": "2000607",
+      "TypeName": "TJF-Q190V",
+      "IsEnabled": true
+    },
+    {
+      "ID": "1999",
+      "SerialNumber": "9999999",
+      "TypeName": "GIF-HQ190",
+      "IsEnabled": false
+    }
+  ],
+  "reprocessingdevices": [
+    {
+      "Id": "2001",
+      "Name": "Mock ETD 1",
+      "DeviceType": "ETD Double"
+    },
+    {
+      "Id": "3001",
+      "Name": "Mock EDC 1",
+      "DeviceType": "EDC"
+    }
+  ],
+  "endoscope_status": {
+    "1001": {
+      "IsComplete": false,
+      "Progress": []
+    },
+    "1002": {
+      "IsComplete": false,
+      "Progress": []
+    },
+    "1003": {
+      "IsComplete": false,
+      "Progress": []
+    },
+    "1004": {
+      "IsComplete": false,
+      "Progress": []
+    }
+  }
+}

@@ -1,0 +1,17 @@
+services:
+  dashboard:
+    depends_on:
+      hytrack-mock:
+        condition: service_started
+    volumes:
+      - ./backend/config.mock.json:/app/config.json
+
+  hytrack-mock:
+    image: sana-hytrack-mock:latest
+    build:
+      context: ./mock_hytrack
+      dockerfile: dockerfile
+    environment:
+      HYTRACK_MOCK_SCENARIO: ${HYTRACK_MOCK_SCENARIO:-idle}
+    ports:
+      - "5000:5000"
