@@ -19,6 +19,8 @@ FRONTEND_BUILD_DIR="$FRONTEND_DIR/build"
 CONFIG_HTML_SRC="$FRONTEND_DIR/config.html"
 DOCKER_COMPOSE_FILE="docker-compose.yml"
 DOCKERFILE_NAME="dockerfile"
+IMAGE_NAME="${IMAGE_NAME:-sana-dashboard}"
+EXPORT_DIR="${EXPORT_DIR:-dockerimages}"
 
 log() {
   printf '\n[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"
@@ -36,6 +38,8 @@ require_cmd() {
 # Preconditions
 require_cmd npm
 require_cmd docker
+require_cmd git
+require_cmd gzip
 
 if docker compose version >/dev/null 2>&1; then
   COMPOSE_CMD=(docker compose)
@@ -51,6 +55,21 @@ fi
 [[ -f "$DOCKERFILE_NAME" ]] || fail "Missing file: $DOCKERFILE_NAME"
 [[ -f "$FRONTEND_DIR/package.json" ]] || fail "Missing file: $FRONTEND_DIR/package.json"
 [[ -f "$BACKEND_DIR/requirements.txt" ]] || fail "Missing file: $BACKEND_DIR/requirements.txt"
+
+GIT_BRANCH="$(git branch --show-current)"
+GIT_COMMIT="$(git rev-parse --short HEAD)"
+if [[ -z "$GIT_BRANCH" ]]; then
+  GIT_BRANCH="detached"
+fi
+
+RAW_IMAGE_TAG="${BUILD_IMAGE_TAG:-${GIT_BRANCH}-${GIT_COMMIT}}"
+IMAGE_TAG="${RAW_IMAGE_TAG//[^a-zA-Z0-9_.-]/-}"
+
+if [[ -n "$(git status --porcelain)" && "${IMAGE_TAG}" != *"-dirty" ]]; then
+  IMAGE_TAG="${IMAGE_TAG}-dirty"
+fi
+
+EXPORT_FILE="$EXPORT_DIR/${IMAGE_NAME}_${IMAGE_TAG}.tar.gz"
 
 log "Cleaning old frontend artifacts in $TARGET_DIR"
 rm -rf "$TARGET_DIR"
@@ -83,4 +102,19 @@ fi
 log "Building Docker image via compose"
 "${COMPOSE_CMD[@]}" build
 
+log "Tagging Docker image"
+docker image inspect "$IMAGE_NAME:latest" >/dev/null 2>&1 || fail "Expected Docker image not found: $IMAGE_NAME:latest"
+docker tag "$IMAGE_NAME:latest" "$IMAGE_NAME:$IMAGE_TAG"
+
+log "Creating compressed image archive for test system"
+mkdir -p "$EXPORT_DIR"
+docker save "$IMAGE_NAME:latest" "$IMAGE_NAME:$IMAGE_TAG" | gzip -c > "$EXPORT_FILE"
+
+log "Docker image tags created:"
+log "  $IMAGE_NAME:latest"
+log "  $IMAGE_NAME:$IMAGE_TAG"
+log "Compressed image archive:"
+log "  $EXPORT_FILE"
+log "Load on test system with:"
+log "  docker load -i $EXPORT_FILE"
 log "Done. To start the stack, run: ${COMPOSE_CMD[*]} up -d"
