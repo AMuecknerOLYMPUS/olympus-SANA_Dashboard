@@ -277,6 +277,9 @@ def _refresh_status():
         #logger.loggeneral.debug(f"sn{serialno}: cur={cur_station} last={cs}")
         state.endo_status[serialno]['last_station'] = cur_station
 
+        if release_successful and not status.get('release_requested', False):
+            events.eventReleased(serialno)
+
         # Don't do anything if there is not active station (0)
         if cur_station > 0:
             s = name_of_station(last_station)
@@ -284,7 +287,8 @@ def _refresh_status():
 
             # If the last reported station was IsCompleted (40) and now the
             # station has changed, trigger all stations up to that station
-            if (last_station == 40) and (cur_station < 40):
+            if ((last_station == 40) and (cur_station < 40) and
+                    not release_successful):
                 events.eventContamination(serialno)
                 cs = 0;
 

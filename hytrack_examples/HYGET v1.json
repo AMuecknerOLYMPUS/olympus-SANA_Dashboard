@@ -1,0 +1,317 @@
+[
+  {
+    "Id": 5,
+    "Name": "EDC Plus ",
+    "DeviceType": "EDC Plus",
+    "SerialNumber": "NG820034",
+    "Location": null,
+    "Udi": null,
+    "CustomDesc": null,
+    "PurchaseDate": null,
+    "RetireDate": null,
+    "CustomFields": [
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      }
+    ],
+    "Positions": 12,
+    "IsRdge": false,
+    "IsDryingCabinet": true,
+    "IpAddress": "10.243.26.140",
+    "ConnectedVia": "--",
+    "ConnectionStatus": "07/05/2026 09:28:27",
+    "DeviceStatus": "Unknown",
+    "IsDisabled": false,
+    "IsQuarantine": false,
+    "DepartmentAssignments": []
+  },
+  {
+    "Id": 1,
+    "Name": "ETD Double 1",
+    "DeviceType": "ETD Double",
+    "SerialNumber": "000091672069",
+    "Location": null,
+    "Udi": null,
+    "CustomDesc": null,
+    "PurchaseDate": null,
+    "RetireDate": null,
+    "CustomFields": [
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      }
+    ],
+    "Positions": 3,
+    "IsRdge": true,
+    "IsDryingCabinet": false,
+    "IpAddress": "10.243.26.141",
+    "ConnectedVia": "--",
+    "ConnectionStatus": "Connected",
+    "DeviceStatus": "Idle",
+    "IsDisabled": false,
+    "IsQuarantine": false,
+    "DepartmentAssignments": []
+  },
+  {
+    "Id": 2,
+    "Name": "ETD Double 2",
+    "DeviceType": "ETD Double",
+    "SerialNumber": "000091672095",
+    "Location": null,
+    "Udi": null,
+    "CustomDesc": null,
+    "PurchaseDate": null,
+    "RetireDate": null,
+    "CustomFields": [
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      }
+    ],
+    "Positions": 3,
+    "IsRdge": true,
+    "IsDryingCabinet": false,
+    "IpAddress": "10.243.26.142",
+    "ConnectedVia": "--",
+    "ConnectionStatus": "Connected",
+    "DeviceStatus": "Idle",
+    "IsDisabled": false,
+    "IsQuarantine": false,
+    "DepartmentAssignments": []
+  },
+  {
+    "Id": 3,
+    "Name": "ETD Double 3",
+    "DeviceType": "ETD Double",
+    "SerialNumber": "000091672104",
+    "Location": null,
+    "Udi": null,
+    "CustomDesc": null,
+    "PurchaseDate": null,
+    "RetireDate": null,
+    "CustomFields": [
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      }
+    ],
+    "Positions": 3,
+    "IsRdge": true,
+    "IsDryingCabinet": false,
+    "IpAddress": "10.243.26.143",
+    "ConnectedVia": "--",
+    "ConnectionStatus": "Connected",
+    "DeviceStatus": "Programend",
+    "IsDisabled": false,
+    "IsQuarantine": false,
+    "DepartmentAssignments": []
+  },
+  {
+    "Id": 6,
+    "Name": "ETD Double 4",
+    "DeviceType": "ETD Double",
+    "SerialNumber": "000091674474",
+    "Location": null,
+    "Udi": null,
+    "CustomDesc": null,
+    "PurchaseDate": null,
+    "RetireDate": null,
+    "CustomFields": [
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      },
+      {
+        "Key": "",
+        "Value": null
+      }
+    ],
+    "Positions": 3,
+    "IsRdge": true,
+    "IsDryingCabinet": false,
+    "IpAddress": "10.243.26.144",
+    "ConnectedVia": "--",
+    "ConnectionStatus": "Connected",
+    "DeviceStatus": "Programend",
+    "IsDisabled": false,
+    "IsQuarantine": false,
+    "DepartmentAssignments": []
+  }
+]

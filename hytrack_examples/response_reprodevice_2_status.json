@@ -1,0 +1,41 @@
+{
+    "ConnectionStatus": "Connected",
+    "ConnectionInfo": "--",
+    "LastUpdate": "2018-04-26T02:00:00",
+    "OperationStatus": "Cleaning",
+    "OperationInfo": "Cleaning",
+    "IsIdle": false,
+    "ExpectedEnd": "2024-06-10T13:07:07.6",
+    "Load": [
+        {
+            "Position": "1",
+            "Endoscope": {
+                "ResourcePath": "/ifx/v1.2/display/endoscopes",
+                "DisplayName": "OLYMPUS, CF-EZ1500DL, 2101126, 2101126",
+                "Id": 110,
+                "Href": "/ifx/v1.2/display/endoscopes/110"
+            },
+            "Status": "Cleaning"
+        },
+        {
+            "Position": "2",
+            "Endoscope": {
+                "ResourcePath": "/ifx/v1.2/display/endoscopes",
+                "DisplayName": "OLYMPUS, GIF-HQ190, 2612802, 2612802",
+                "Id": 39,
+                "Href": "/ifx/v1.2/display/endoscopes/39"
+            },
+            "Status": "Cleaning"
+        },
+        {
+            "Position": "3",
+            "Endoscope": {
+                "ResourcePath": "/ifx/v1.2/display/endoscopes",
+                "DisplayName": "OLYMPUS, GIF-1100, 2202080, 2202080",
+                "Id": 157,
+                "Href": "/ifx/v1.2/display/endoscopes/157"
+            },
+            "Status": "Cleaning"
+        }
+    ]
+}

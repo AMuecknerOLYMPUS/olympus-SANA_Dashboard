@@ -1,0 +1,26 @@
+{
+  "ConnectionStatus": "Connected",
+  "ConnectionInfo": "--",
+  "LastUpdate": "2018-04-26T02:00:00",
+  "OperationStatus": "Error",
+  "OperationInfo": "Error",
+  "IsIdle": false,
+  "ExpectedEnd": null,
+  "Load": [
+    {
+      "Position": "1",
+      "Endoscope": null,
+      "Status": ""
+    },
+    {
+      "Position": "2",
+      "Endoscope": null,
+      "Status": ""
+    },
+    {
+      "Position": "3",
+      "Endoscope": null,
+      "Status": ""
+    }
+  ]
+}

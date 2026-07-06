@@ -1,0 +1,102 @@
+{
+  "EvaluatedAt": "2024-07-11T13:43:06.204694",
+  "ValidUntil": "9999-12-31T23:59:59.999999",
+  "StatusDescription": "Incomplete",
+  "IsComplete": false,
+  "IsCompletionExpected": false,
+  "Progress": [
+    {
+      "Station": {
+        "Name": "Freigeben Station",
+        "Profile": "Release",
+        "IsDrying": false,
+        "IsDisinfection": false,
+        "IsCustom": false,
+        "IsReleased": true,
+        "IsPreCleaning": false,
+        "IsLeakageTest": false,
+        "IsManualCleaning": false,
+        "IsSterialization": false,
+        "IsStorage": false
+      },
+      "State": {
+        "Description": "Undetermined",
+        "IsPending": false,
+        "IsRunning": false,
+        "IsSuccessful": false
+      }
+    },
+    {
+      "Station": {
+        "Name": "Trocknen Station",
+        "Profile": "Drying",
+        "IsDrying": true,
+        "IsDisinfection": false,
+        "IsCustom": false,
+        "IsReleased": false,
+        "IsPreCleaning": false,
+        "IsLeakageTest": false,
+        "IsManualCleaning": false,
+        "IsSterialization": false,
+        "IsStorage": false
+      },
+      "State": {
+        "Description": "Undetermined",
+        "IsPending": false,
+        "IsRunning": false,
+        "IsSuccessful": false
+      }
+    },
+    {
+      "Station": {
+        "Name": "Desinfektion Station",
+        "Profile": "Disinfection",
+        "IsDrying": false,
+        "IsDisinfection": true,
+        "IsCustom": false,
+        "IsReleased": false,
+        "IsPreCleaning": false,
+        "IsLeakageTest": false,
+        "IsManualCleaning": false,
+        "IsSterialization": false,
+        "IsStorage": false
+      },
+      "State": {
+        "Description": "Undetermined",
+        "IsPending": false,
+        "IsRunning": false,
+        "IsSuccessful": false
+      }
+    },
+    {
+      "Station": {
+        "Name": "Checkliste manuelle Reinigung",
+        "Profile": "ManualCleaning",
+        "IsDrying": false,
+        "IsDisinfection": false,
+        "IsCustom": false,
+        "IsReleased": false,
+        "IsPreCleaning": false,
+        "IsLeakageTest": false,
+        "IsManualCleaning": true,
+        "IsSterialization": false,
+        "IsStorage": false
+      },
+      "State": {
+        "Description": "Pending",
+        "IsPending": true,
+        "IsRunning": false,
+        "IsSuccessful": false
+      }
+    }
+  ],
+  "Location": {
+    "LoadingPosition": "",
+    "Device": {
+      "ResourcePath": "/ifx/v1.2/display/reprocessingdevices",
+      "DisplayName": "",
+      "Id": 0,
+      "Href": "/ifx/v1.2/display/reprocessingdevices"
+    }
+  }
+}
