@@ -48,6 +48,248 @@
     "",
     "Warten seit:"
   ],
+  "classify": [
+    {
+      "name": "Kinderklinik",
+      "filter": [
+        {
+          "serialno": "1234567"
+        },
+        {
+          "serialno": "1234568"
+        },
+        {
+          "serialno": "1234569"
+        },
+        {
+          "serialno": "1234570"
+        }
+      ]
+    },
+    {
+      "name": "CF-EZ1500",
+      "filter": [
+        {
+          "type_prefix": "CF-EZ1500"
+        }
+      ]
+    },
+    {
+      "name": "CF-HQ1100",
+      "filter": [
+        {
+          "type_prefix": "CF-HQ1100"
+        }
+      ]
+    },
+    {
+      "name": "CF-HQ190",
+      "filter": [
+        {
+          "type_prefix": "CF-HQ190"
+        }
+      ]
+    },
+    {
+      "name": "PCF-H190TI",
+      "filter": [
+        {
+          "type_prefix": "PCF-H190TI"
+        }
+      ]
+    },
+    {
+      "name": "Colonoscopes",
+      "filter": [
+        {
+          "type_prefix": "CF"
+        },
+        {
+          "type_prefix": "PCF"
+        }
+      ]
+    },
+    {
+      "name": "GIF-EZ1500",
+      "filter": [
+        {
+          "type_prefix": "GIF-EZ1500"
+        }
+      ]
+    },
+    {
+      "name": "GIF-1100",
+      "filter": [
+        {
+          "type_prefix": "GIF-1100"
+        }
+      ]
+    },
+    {
+      "name": "GIF-1TH190",
+      "filter": [
+        {
+          "type_prefix": "GIF-1TH190"
+        }
+      ]
+    },
+    {
+      "name": "GIF-HQ190",
+      "filter": [
+        {
+          "type_prefix": "GIF-HQ190"
+        }
+      ]
+    },
+    {
+      "name": "GIF-XP190",
+      "filter": [
+        {
+          "type_prefix": "GIF-XP190"
+        }
+      ]
+    },
+    {
+      "name": "Gastroscopes",
+      "filter": [
+        {
+          "type_prefix": "GIF"
+        }
+      ]
+    },
+    {
+      "name": "BF-1TH110",
+      "filter": [
+        {
+          "type_prefix": "BF-1TH110"
+        }
+      ]
+    },
+    {
+      "name": "BF-H190",
+      "filter": [
+        {
+          "type_prefix": "BF-H190"
+        }
+      ]
+    },
+    {
+      "name": "BF-P190",
+      "filter": [
+        {
+          "type_prefix": "BF-P190"
+        }
+      ]
+    },
+    {
+      "name": "Bronchoscopes",
+      "filter": [
+        {
+          "type_prefix": "BF"
+        }
+      ]
+    },
+    {
+      "name": "Duodenoscopes",
+      "filter": [
+        {
+          "type_prefix": "TJF"
+        }
+      ]
+    },
+    {
+      "name": "Enteroscopes",
+      "filter": [
+        {
+          "type_prefix": "SIF"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    [
+      {
+        "heading": "Kolonoskope"
+      },
+      {
+        "group": "CF-EZ1500"
+      },
+      {
+        "group": "CF-HQ1100"
+      },
+      {
+        "group": "CF-HQ190"
+      },
+      {
+        "group": "PCF-H190TI"
+      },
+      {
+        "group": "Colonoscopes"
+      },
+      {
+        "heading": "Gastroskope"
+      },
+      {
+        "group": "GIF-EZ1500"
+      },
+      {
+        "group": "GIF-1100"
+      },
+      {
+        "group": "GIF-1TH190"
+      },
+      {
+        "group": "GIF-HQ190"
+      },
+      {
+        "group": "GIF-XP190"
+      },
+      {
+        "group": "Gastroscopes"
+      }
+    ],
+    [
+      {
+        "heading": "Bronchoskope"
+      },
+      {
+        "group": "BF-1TH110"
+      },
+      {
+        "group": "BF-H190"
+      },
+      {
+        "group": "BF-P190"
+      },
+      {
+        "group": "Bronchoscopes"
+      },
+      {
+        "heading": "Duodenoskope"
+      },
+      {
+        "group": "Duodenoscopes"
+      },
+      {
+        "heading": "Enteroskope"
+      },
+      {
+        "group": "Enteroscopes"
+      },
+      {
+        "heading": "Kinderklinik"
+      },
+      {
+        "group": "Kinderklinik"
+      },
+      {
+        "heading": "Geräte im Service"
+      },
+      {
+        "group": "InService"
+      }
+    ]
+  ],
   "rows_per_screen": 19,
   "column_titles": [
     "Typ",
@@ -58,6 +300,8 @@
   "heading": "OLYMPUS Endoskop-Dashboard",
   "clean_location": "Aufbereitung: REIN",
   "dirty_location": "Aufbereitung: UNREIN",
+  "unknown_location_cleaning": "Unknown",
+  "unknown_location_drying": "Unknown",
   "room_prefix_unplug": "Most recently in ",
   "rooms": {
     "70-b3-d5-c1-f0-04-00-23": "Test2",
@@ -109,5 +353,6 @@
     "2304632",
     "2204322",
     "2300652"
-  ]
+  ],
+  "log_stdout": true
 }
