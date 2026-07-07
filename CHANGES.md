@@ -5,21 +5,29 @@ Konfiguration und relevante Betriebshinweise zusammen.
 
 ## Aufbereitungs- und Freigabeablauf
 
-Ein Endoskop wird nach ETD- oder EDC-Aufbereitung nicht mehr automatisch
-`STATUS_AVAILABLE`.
+Ein Endoskop wird nach ETD- oder EDC-Aufbereitung nicht mehr allein durch das
+Aufbereitungsende automatisch `STATUS_AVAILABLE`.
 
 1. Das Ende der Aufbereitung setzt `STATUS_WAIT_FOR_RELEASE` (Status 11).
 2. Erst die durch einen Benutzer in HyTrack bestätigte Freigabe
    (`IsReleased IsSuccessful`) setzt den Status auf `STATUS_AVAILABLE`.
 3. Das Ausladen aus dem EDC führt nicht mehr direkt zu `STATUS_AVAILABLE`.
 
-Eine Freigabe, die HyTrack zusammen mit dem Abschluss meldet, wird vorgemerkt
-und nach dem Abschluss verarbeitet.
+Die HyTrack-Freigabe ist die führende fachliche Information für
+`STATUS_AVAILABLE`. Die Benutzerfreigabe gilt als verbindliche Entscheidung,
+dass das Endoskop wieder verwendbar ist. Deshalb setzt eine explizite
+HyTrack-Freigabe das Endoskop auch dann auf `STATUS_AVAILABLE`, wenn vorherige
+ETD- oder EDC-Stationen nicht vollständig oder nicht in der erwarteten
+Reihenfolge als erfolgreich gemeldet wurden.
+
+Eine Freigabe, die HyTrack zusammen mit dem Abschluss meldet, wird verarbeitet
+und setzt das Endoskop auf `STATUS_AVAILABLE`.
 
 `IsComplete` allein wird nicht als Freigabe interpretiert. Eine Freigabe wird
 nur verarbeitet, wenn HyTrack explizit `IsReleased` mit `IsSuccessful` in
 `Progress` meldet. Damit bleibt ein abgeschlossenes Reprocessing ohne
-Benutzerfreigabe im Status `STATUS_WAIT_FOR_RELEASE`.
+Benutzerfreigabe im Status `STATUS_WAIT_FOR_RELEASE`; eine Benutzerfreigabe in
+HyTrack hebt diesen Wartezustand verbindlich auf.
 
 ### Lange ETD-Programme
 

@@ -115,15 +115,15 @@ def eventDryingRunning(serialno, location):
 
 
 def make_available(serialno):
-    # Availability is allowed only after both reprocessing completion and a
-    # release confirmed by the HyTrack user.
+    # The HyTrack release is the leading information for availability.
+    # The user explicitly confirms that the endoscope may be used again, even
+    # if previous disinfection/drying stations were not reported completely.
     status = state.endo_status[serialno]
-    if (status['no'] == state.STATUS_WAIT_FOR_RELEASE and
-            status.get('reprocessing_complete') and
-            status.get('release_requested')):
+    if status.get('release_requested'):
         now_seconds = hytrack_rest_client.quicktime()
 
         status['no'] = state.STATUS_AVAILABLE
+        status['reprocessing_complete'] = True
         status['timestamp_last_reprocessing'] = now_seconds
         status['location'] = config.config['clean_location']
 
@@ -131,7 +131,8 @@ def make_available(serialno):
             # A long ETD program includes drying; it does not need an EDC.
             ee = now_seconds + int(config.config['available_seconds'])
         else:
-            drying_time = now_seconds - status['timestamp_loading']
+            timestamp_loading = int(status.get('timestamp_loading', now_seconds))
+            drying_time = now_seconds - timestamp_loading
             if drying_time < config.config['drying_same_day_seconds']:
                 # <30 minutes: use immediately (less than 20 minutes)
                 ee = now_seconds + 1200
@@ -160,6 +161,10 @@ def eventDryingCompleted(serialno):
 def eventReleased(serialno):
     if check_and_log(serialno, "released by HyTrack user"):
         status = state.endo_status[serialno]
+        if not status.get('reprocessing_complete', False):
+            logger.logevents.info(
+                f"sn{serialno} HyTrack release overrides incomplete reprocessing progress")
+        status['reprocessing_complete'] = True
         status['release_requested'] = True
         make_available(serialno)
 
