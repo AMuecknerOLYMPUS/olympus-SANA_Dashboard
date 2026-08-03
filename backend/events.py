@@ -46,7 +46,7 @@ def eventUnplug(serialno, room):
 
         # send "contaminated" to Hytrack
         endoid = state.endo_status[serialno]['hytrack_id']
-        hytrack_rest_client.hytrack_contamination(endoid)
+        hytrack_rest_client.hytrack_contamination(endoid, room)
 
 
 

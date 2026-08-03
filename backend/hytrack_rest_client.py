@@ -105,20 +105,27 @@ def quicktime():
 
 
 # Set endoscope to contaminated
-def hytrack_contamination(endoid):
+def hytrack_contamination(endoid, room=None):
+    now = datetime.datetime.fromtimestamp(quicktime()).replace(microsecond=0).isoformat()
+    documented_by = config.config.get('hytrack_user')
+    commenttext = room if room else "via MQTT"
+
     dirty = {
-        'DocumentedBy': None,
+        'DocumentedBy': documented_by,
         'IsPatientUse': False,
-        'StartedAt': None,
-        'Endeded': None,
+        'StartedAt': now,
+        'EndedAt': now,
         'StatusConfirmed': True, # does not work with False
-        'Commenttext': "via MQTT",
+        'Commenttext': commenttext,
+        'ExternalExaminationId': None,
+        'ExternalReference': None,
+        'ExternalSystem': "SANA Dashboard",
+        'ExternalVersion': None,
     }
-    r = hytrack_secure_post(f"v1.2/management/endoscopes/{endoid}/contamination", dirty)
-        # must be v1.2 not v1.3 as stated in the documentation
+    r = hytrack_secure_post(f"v1.6/management/endoscopes/{endoid}/contamination", dirty)
     if (r.status_code != 201):
         logger.loggeneral.error(f"Endoscope #{endoid} could not be documented as contaminated " +
-               f"(HTTP status code: {r.status_code}")
+               f"(HTTP status code: {r.status_code})")
 
 
 

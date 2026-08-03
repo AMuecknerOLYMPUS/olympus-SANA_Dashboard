@@ -46,6 +46,25 @@ Wartezeit unter „Warten seit:“ an.
 
 ## Datenerfassung und Persistenz
 
+### HyTrack-Kontaminationsmeldung
+
+Die Kontaminationsmeldung an HyTrack verwendet ein aktualisiertes JSON-Payload
+für `v1.6/management/endoscopes/<ID>/contamination`.
+
+- `StartedAt` und `EndedAt` werden beim Funktionsaufruf mit dem aktuellen
+  Zeitstempel gesetzt.
+- `DocumentedBy` wird aus dem konfigurierten HyTrack-REST-Benutzer
+  (`hytrack_user`) gesetzt.
+- `Commenttext` enthält bei MQTT-Unplug-Ereignissen den Raum, der die
+  Kontaminationsmeldung ausgelöst hat.
+- Zusätzlich werden die externen Referenzfelder aus der getesteten HyTrack-
+  Payload-Struktur mitgesendet.
+
+Für einen Hotfix in einem bestehenden Container müssen sowohl
+`hytrack_rest_client.py` als auch `events.py` übernommen werden, wenn der Raum
+im `Commenttext` erscheinen soll. Wird nur `hytrack_rest_client.py` ersetzt,
+bleibt der Fallback-Kommentar `via MQTT` erhalten.
+
 ### HyTrack-Start bei Verbindungsfehlern
 
 Der Gunicorn-Worker startet auch dann, wenn HyTrack beim Containerstart nicht
